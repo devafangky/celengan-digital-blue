@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0866d9">
+  <meta name="description" content="Celengan Digital Blue - aplikasi pencatat tabungan.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Celengan Digital Blue</title>
+  <style>
+    :root{--blue:#0866d9;--deep:#0649a8;--ink:#102b4e;--muted:#7185a1;--bg:#f1f6fd;--line:#e5edf7}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--ink)}
+    button,input{font:inherit} button{cursor:pointer;border:0}
+    .app{max-width:520px;margin:auto;min-height:100vh;background:var(--bg);padding-bottom:92px}
+    .hero{background:linear-gradient(145deg,#0879ef,#0647a5);color:#fff;padding:24px 20px 28px;border-radius:0 0 28px 28px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+    .logo{width:42px;height:42px;border-radius:14px;background:#ffffff24;display:grid;place-items:center;font-size:23px}
+    .pill{font-size:11px;background:#ffffff24;padding:6px 10px;border-radius:30px}
+    .welcome{margin:24px 0 5px;color:#dcecff;font-size:13px}
+    .balance-label{font-size:12px;color:#dcecff}
+    .balance{font-size:34px;font-weight:800;letter-spacing:-1px;margin:5px 0 18px}
+    .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .hero-btn{padding:13px;border-radius:14px;font-weight:750;background:#fff;color:var(--blue)}
+    .hero-btn.secondary{background:#ffffff20;color:white;border:1px solid #ffffff55}
+    main{padding:16px}
+    .notice{background:#fff8e7;border:1px solid #f4dfaa;color:#76520b;padding:12px 13px;border-radius:14px;font-size:12px;line-height:1.5;margin-bottom:14px}
+    .card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 5px 18px #183b6410}
+    .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    h2{font-size:16px;margin:0} .muted{color:var(--muted);font-size:12px}
+    .target-row{display:flex;justify-content:space-between;align-items:end;gap:10px}
+    .target-value{font-size:20px;font-weight:800}
+    .progress{height:10px;background:#e8f1fc;border-radius:20px;overflow:hidden;margin:13px 0 8px}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,#1595ff,#0755c5);border-radius:20px;transition:width .25s}
+    .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .quick button{background:#f2f7ff;color:var(--blue);padding:13px 5px;border-radius:14px;font-size:12px;font-weight:750}
+    .quick span{display:block;font-size:21px;margin-bottom:5px}
+    .tx{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
+    .tx:last-child{border:0;padding-bottom:0}.tx-title{font-size:13px;font-weight:700}.tx-date{font-size:11px;color:var(--muted);margin-top:3px}
+    .amount{font-size:13px;font-weight:800;white-space:nowrap}.plus{color:#07966b}.minus{color:#d66a37}
+    .empty{text-align:center;color:var(--muted);font-size:13px;padding:20px 0}
+    .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:5}
+    .nav{background:none;color:#8293a9;font-size:11px;display:grid;gap:3px;justify-items:center;padding:3px 12px}.nav b{font-size:20px}.nav.active{color:var(--blue);font-weight:800}
+    .modal{position:fixed;inset:0;background:#061b36a8;display:none;align-items:end;justify-content:center;z-index:10;padding:12px}
+    .modal.show{display:flex}.sheet{width:min(500px,100%);background:#fff;border-radius:22px;padding:20px 18px 24px;max-height:88vh;overflow:auto}
+    .sheet h2{font-size:18px;margin-bottom:5px}.field{margin-top:14px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
+    input{width:100%;padding:13px;border:1px solid #d9e5f3;border-radius:12px;outline:none;color:var(--ink);background:#fbfdff}
+    input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0866d918}
+    .primary{width:100%;background:var(--blue);color:#fff;padding:14px;border-radius:13px;font-weight:800;margin-top:16px}
+    .ghost{width:100%;background:#eff5fd;color:var(--blue);padding:13px;border-radius:13px;font-weight:750;margin-top:8px}
+    .hint{font-size:11px;line-height:1.5;color:var(--muted);margin-top:10px}
+    .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#102b4e;color:white;padding:11px 15px;border-radius:12px;font-size:12px;display:none;z-index:20;max-width:90%;text-align:center}
+    .toast.show{display:block}
+    .install{display:none;background:#e5f1ff;color:#0755b4;border-radius:14px;padding:12px;margin-bottom:14px;font-size:12px;align-items:center;justify-content:space-between;gap:10px}
+    .install button{background:var(--blue);color:#fff;padding:9px 12px;border-radius:10px;font-weight:700}
+    @media(min-width:600px){body{padding:20px 0}.app{border-radius:26px;overflow:hidden;min-height:calc(100vh - 40px);box-shadow:0 12px 45px #173b6418}.bottom{bottom:20px;border-radius:0 0 26px 26px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="top"><div class="brand"><div class="logo" aria-label="Logo Celengan Digital Blue">
+      <svg viewBox="0 0 64 64" width="34" height="34" role="img" aria-hidden="true">
+        <ellipse cx="30" cy="36" rx="21" ry="15" fill="#fff"/>
+        <circle cx="49" cy="33" r="8" fill="#fff"/>
+        <ellipse cx="52" cy="35" rx="5" ry="4" fill="#d9ecff"/>
+        <circle cx="48" cy="29" r="1.7" fill="#0755b4"/>
+        <path d="M16 25 12 15 26 20M38 20l9-7 1 14" fill="#fff"/>
+        <rect x="25" y="18" width="14" height="3" rx="1.5" fill="#0755b4"/>
+        <circle cx="23" cy="33" r="2" fill="#0755b4"/>
+        <path d="M21 49v6m20-6v6" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div><div>CELENGAN<br>DIGITAL BLUE</div></div><div class="pill">VERSI AWAL</div></div>
+    <div class="welcome" id="welcome">Halo, Sahabat!</div>
+    <div class="balance-label">SALDO TERCATAT</div>
+    <div class="balance" id="balance">Rp0</div>
+    <div class="hero-actions">
+      <button class="hero-btn" onclick="openModal('deposit')">＋ Setor tabungan</button>
+      <button class="hero-btn secondary" onclick="openModal('withdraw')">↗ Ajukan penarikan</button>
+    </div>
+  </header>
+  <main>
+    <div class="install" id="installBox"><span>Pasang Celengan Blue di layar utama HP.</span><button id="installBtn">Install</button></div>
+    <div class="notice"><b>Mode prototipe.</b> Saldo dan transaksi di sini hanya data demo yang tersimpan di browser HP ini. QRIS belum aktif dan penarikan DANA belum mengirim uang sungguhan.</div>
+    <section class="card">
+      <div class="card-head"><h2>🎯 Target tabungan</h2><button class="muted" style="background:none;color:#0866d9" onclick="openModal('target')">Ubah</button></div>
+      <div class="target-row"><div><div class="muted">Target kamu</div><div class="target-value" id="targetValue">Rp1.000.000</div></div><div class="muted" id="percent">0%</div></div>
+      <div class="progress"><div class="bar" id="bar"></div></div><div class="muted" id="remaining">Mulai menabung untuk mencapai targetmu.</div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>⚡ Akses cepat</h2></div>
+      <div class="quick">
+        <button onclick="openModal('deposit')"><span>📥</span>Setor</button>
+        <button onclick="openModal('withdraw')"><span>💸</span>Tarik</button>
+        <button onclick="openModal('profile')"><span>👤</span>Profil</button>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>📜 Transaksi terbaru</h2><span class="muted" id="txCount">0 transaksi</span></div>
+      <div id="transactions"><div class="empty">Belum ada transaksi demo.</div></div>
+    </section>
+    <section class="card">
+      <h2>🔐 Keamanan & akun</h2>
+      <p class="muted">Versi ini belum memiliki login online, verifikasi identitas, atau server. Jangan gunakan untuk menyimpan data pribadi atau menerima uang sungguhan.</p>
+      <button class="ghost" onclick="resetDemo()">Reset data demo</button>
+    </section>
+  </main>
+  <nav class="bottom">
+    <button class="nav active" onclick="scrollTo({top:0,behavior:'smooth'})"><b>⌂</b>Beranda</button>
+    <button class="nav" onclick="openModal('deposit')"><b>＋</b>Setor</button>
+    <button class="nav" onclick="openModal('withdraw')"><b>↗</b>Tarik</button>
+    <button class="nav" onclick="document.querySelector('.card:last-child').scrollIntoView({behavior:'smooth'})"><b>⚙</b>Akun</button>
+  </nav>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <h2 id="modalTitle">Menu</h2><div class="muted" id="modalSub"></div>
+    <div id="modalBody"></div>
+    <button class="ghost" onclick="closeModal()">Tutup</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='celenganBlueDemoV1';
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{name:'Sahabat',balance:0,target:1000000,tx:[]};
+const fmt=n=>'Rp'+Number(n).toLocaleString('id-ID');
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function render(){
+ document.getElementById('welcome').textContent='Halo, '+state.name+'!';
+ document.getElementById('balance').textContent=fmt(state.balance);
+ document.getElementById('targetValue').textContent=fmt(state.target);
+ const pct=state.target?Math.min(100,state.balance/state.target*100):0;
+ document.getElementById('percent').textContent=pct.toFixed(1)+'%';
+ document.getElementById('bar').style.width=pct+'%';
+ document.getElementById('remaining').textContent=state.target?('Sisa target: '+fmt(Math.max(0,state.target-state.balance))):'Belum ada target.';
+ document.getElementById('txCount').textContent=state.tx.length+' transaksi';
+ const box=document.getElementById('transactions');
+ box.innerHTML=state.tx.length?state.tx.slice(0,12).map(t=>`<div class="tx"><div><div class="tx-title">${escapeHTML(t.title)}</div><div class="tx-date">${escapeHTML(t.date)}</div></div><div class="amount ${t.plus?'plus':'minus'}">${t.plus?'+':'−'}${fmt(t.amount)}</div></div>`).join(''):'<div class="empty">Belum ada transaksi demo.</div>';
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){const el=document.getElementById('toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function openModal(type){
+ const title=document.getElementById('modalTitle'),sub=document.getElementById('modalSub'),body=document.getElementById('modalBody');
+ if(type==='deposit'){
+  title.textContent='Setor tabungan';sub.textContent='Catat setoran demo. QRIS belum tersambung.';
+  body.innerHTML=`<div class="field"><label>Nominal setoran (Rp)</label><input id="amount" type="number" min="1000" placeholder="Contoh: 50000"></div><button class="primary" onclick="demoDeposit()">Catat setoran demo</button><div class="hint">Ini tidak membuat kode QRIS dan tidak memproses pembayaran. Integrasi QRIS resmi perlu akun merchant/PJP dan backend.</div>`;
+ }else if(type==='withdraw'){
+  title.textContent='Ajukan penarikan';sub.textContent='Formulir contoh, bukan transfer uang.';
+  body.innerHTML=`<div class="field"><label>Nominal penarikan (Rp)</label><input id="amount" type="number" min="1000" placeholder="Contoh: 25000"></div><div class="field"><label>Nomor DANA</label><input id="phone" type="tel" placeholder="08xxxxxxxxxx"></div><button class="primary" onclick="demoWithdraw()">Catat permintaan demo</button><div class="hint">Tidak ada uang yang dikirim ke DANA. Penarikan sungguhan membutuhkan mitra pencairan resmi, verifikasi, dan persetujuan transaksi.</div>`;
+ }else if(type==='target'){
+  title.textContent='Atur target';sub.textContent='Tentukan tujuan tabunganmu.';
+  body.innerHTML=`<div class="field"><label>Target tabungan (Rp)</label><input id="targetInput" type="number" min="1" value="${state.target}"></div><button class="primary" onclick="setTarget()">Simpan target</button>`;
+ }else{
+  title.textContent='Profil';sub.textContent='Nama tampilan lokal pada perangkat ini.';
+  body.innerHTML=`<div class="field"><label>Nama tampilan</label><input id="nameInput" maxlength="30" value="${escapeHTML(state.name)}"></div><button class="primary" onclick="setName()">Simpan nama</button>`;
+ }
+ document.getElementById('modal').classList.add('show');
+}
+function validAmount(){const n=Number(document.getElementById('amount')?.value);if(!Number.isSafeInteger(n)||n<1000){toast('Masukkan nominal minimal Rp1.000.');return null}return n}
+function addTx(title,amount,plus){state.tx.unshift({title,amount,plus,date:new Date().toLocaleString('id-ID')});}
+function demoDeposit(){const n=validAmount();if(!n)return;state.balance+=n;addTx('Setoran demo',n,true);save();closeModal();toast('Setoran demo dicatat. Bukan pembayaran QRIS.')}
+function demoWithdraw(){const n=validAmount();if(!n)return;const phone=document.getElementById('phone').value.trim();if(!/^08[0-9]{8,11}$/.test(phone)){toast('Periksa format nomor DANA.');return}if(n>state.balance){toast('Saldo demo tidak mencukupi.');return}state.balance-=n;addTx('Permintaan tarik demo ke DANA',n,false);save();closeModal();toast('Permintaan demo dicatat. Tidak ada transfer uang.')}
+function setTarget(){const n=Number(document.getElementById('targetInput').value);if(!Number.isSafeInteger(n)||n<1){toast('Target tidak valid.');return}state.target=n;save();closeModal();toast('Target diperbarui.')}
+function setName(){const n=document.getElementById('nameInput').value.trim();if(!n){toast('Nama belum diisi.');return}state.name=n;save();closeModal();toast('Nama diperbarui.')}
+function resetDemo(){if(confirm('Hapus semua data demo pada browser ini?')){state={name:'Sahabat',balance:0,target:1000000,tx:[]};save();toast('Data demo direset.')}} 
+render();
+
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.getElementById('installBox').style.display='flex'});
+document.getElementById('installBtn').addEventListener('click',async()=>{if(!installPrompt){toast('Gunakan menu Chrome > Tambahkan ke layar utama.');return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById('installBox').style.display='none'});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
